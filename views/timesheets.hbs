@@ -1,0 +1,38 @@
+<h1>Timesheet approval</h1>
+<form class="filters" method="get" action="/admin/timesheets">
+  <div class="field"><label for="status">Status</label>
+    <select id="status" name="status" onchange="this.form.submit()">
+      <option value="">All</option>
+      {{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{lower value}}</option>{{/each}}
+    </select></div>
+  <noscript><button type="submit" class="btn">Filter</button></noscript>
+</form>
+<table class="table" id="timesheet-table">
+  <thead><tr><th scope="col">Employee</th><th scope="col">Week of</th><th scope="col" class="num">Hours</th><th scope="col" class="num">Overtime</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {{#each timesheets}}
+    <tr>
+      <td>{{employeeName}}</td>
+      <td>{{weekStart}}</td>
+      <td class="num">{{hours totalHours}}</td>
+      <td class="num">{{hours overtimeHours}}</td>
+      <td><span class="status status-{{lower status}}">{{lower status}}</span>{{#if rejectReason}} <small class="muted">({{rejectReason}})</small>{{/if}}</td>
+      <td>
+        {{#if canDecide}}
+        <form method="post" action="/admin/timesheets/{{id}}/approve" class="inline"><button type="submit" class="btn btn-primary btn-small">Approve</button></form>
+        <details class="reject">
+          <summary class="btn btn-small btn-danger">Reject&hellip;</summary>
+          <form method="post" action="/admin/timesheets/{{id}}/reject">
+            <label for="reason-{{id}}">Reason</label>
+            <input id="reason-{{id}}" name="reason" required>
+            <button type="submit" class="btn btn-danger btn-small">Confirm reject</button>
+          </form>
+        </details>
+        {{/if}}
+      </td>
+    </tr>
+  {{else}}
+    <tr><td colspan="6" class="muted">No timesheets found.</td></tr>
+  {{/each}}
+  </tbody>
+</table>

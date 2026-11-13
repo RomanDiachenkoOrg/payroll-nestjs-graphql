@@ -1,0 +1,18 @@
+<h1>Pay runs</h1>
+<section class="card">
+  <h2>New pay run</h2>
+  <form method="post" action="/admin/pay-runs" class="filters">
+    <div class="field"><label for="month">Period (month)</label><input id="month" name="month" type="month" value="{{defaultMonth}}" required></div>
+    <div class="field"><label for="payDate">Pay date</label><input id="payDate" name="payDate" type="date"><small class="muted">Defaults to the last day of the month</small></div>
+    <button type="submit" class="btn btn-primary" id="create-run">Create</button>
+  </form>
+</section>
+<table class="table" id="payrun-table">
+  <thead><tr><th scope="col">Period</th><th scope="col">Pay date</th><th scope="col">Status</th><th scope="col" class="num">Payslips</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Net</th></tr></thead>
+  <tbody>
+  {{#each runs}}
+    <tr><td><a href="/admin/pay-runs/{{id}}">{{label}}</a></td><td>{{payDate}}</td><td><span class="status status-{{lower status}}">{{lower status}}</span>{{#if locked}} &#128274;{{/if}}</td>
+    <td class="num">{{employeeCount}}</td><td class="num">{{money grossCents}}</td><td class="num">{{money netCents}}</td></tr>
+  {{/each}}
+  </tbody>
+</table>

@@ -1,0 +1,25 @@
+<p><a href="/admin/pay-runs">&larr; Pay runs</a></p>
+<h1>{{run.label}} <span class="status status-{{lower run.status}}">{{lower run.status}}</span></h1>
+<p class="muted">{{run.periodStart}} &ndash; {{run.periodEnd}} &middot; pay date {{run.payDate}}</p>
+<div class="actions">
+  {{#if canCalculate}}<form method="post" action="/admin/pay-runs/{{run.id}}/calculate"><button class="btn" id="calculate">Calculate</button></form>{{/if}}
+  {{#if canApprove}}<form method="post" action="/admin/pay-runs/{{run.id}}/approve"><button class="btn btn-primary" id="approve">Approve</button></form>{{/if}}
+  {{#if canPay}}<form method="post" action="/admin/pay-runs/{{run.id}}/pay" onsubmit="return confirm('Mark this pay run as paid? It will be locked.')"><button class="btn btn-primary" id="mark-paid">Mark as paid</button></form>{{/if}}
+  {{#if payslips.length}}<a class="btn" href="/exports/pay-runs/{{run.id}}">Export CSV</a>{{/if}}
+</div>
+{{#if run.locked}}<div class="alert alert-info">Paid on {{datetime run.paidAt}}. This pay run is locked.</div>{{/if}}
+<table class="table" id="payslip-lines">
+  <thead><tr><th scope="col">Employee</th><th scope="col" class="num">Hours (reg/OT)</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Tax</th><th scope="col" class="num">Social</th><th scope="col" class="num">Pension</th><th scope="col" class="num">Other</th><th scope="col" class="num">Net</th><th></th></tr></thead>
+  <tbody>
+  {{#each payslips}}
+    <tr><td>{{employeeName}}</td><td class="num">{{#if hourly}}{{hours regularHours}} / {{hours overtimeHours}}{{else}}&ndash;{{/if}}</td>
+    <td class="num">{{money grossCents}}</td><td class="num">{{money taxCents}}</td><td class="num">{{money socialCents}}</td><td class="num">{{money pensionCents}}</td><td class="num">{{money otherCents}}</td><td class="num"><strong>{{money netCents}}</strong></td>
+    <td><a href="/admin/payslips/{{id}}">Payslip</a></td></tr>
+  {{else}}
+    <tr><td colspan="9" class="muted">No payslips yet. Calculate the run to compute pay for all active employees.</td></tr>
+  {{/each}}
+  </tbody>
+  {{#if payslips.length}}
+  <tfoot><tr><th scope="row" colspan="2">Total</th><td class="num">{{money totals.gross}}</td><td class="num">{{money totals.tax}}</td><td class="num">{{money totals.social}}</td><td class="num">{{money totals.pension}}</td><td class="num">{{money totals.other}}</td><td class="num"><strong>{{money totals.net}}</strong></td><td></td></tr></tfoot>
+  {{/if}}
+</table>

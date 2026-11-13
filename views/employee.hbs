@@ -1,0 +1,35 @@
+<p><a href="/admin/employees">&larr; Employees</a></p>
+<h1>{{employee.fullName}} {{#unless employee.active}}<span class="status">Inactive</span>{{/unless}}</h1>
+<p class="muted">{{employee.title}} &middot; {{department.name}}</p>
+<div class="grid-2">
+  <section class="card">
+    <h2>Profile</h2>
+    <dl class="details">
+      <dt>Email</dt><dd>{{employee.email}}</dd>
+      <dt>Hire date</dt><dd>{{employee.hireDate}}</dd>
+      <dt>Pay type</dt><dd>{{lower employee.payType}}</dd>
+      {{#if showPay}}
+      <dt>Current pay</dt><dd>{{#if (eq employee.payType 'HOURLY')}}{{money employee.hourlyRateCents}} / hr{{else}}{{money employee.annualSalaryCents}} / yr{{/if}}</dd>
+      <dt>Pension</dt><dd>{{#if employee.pensionOptIn}}Enrolled{{else}}Not enrolled{{/if}}</dd>
+      <dt>Other deductions</dt><dd>{{money employee.otherDeductionCents}} / month</dd>
+      {{/if}}
+    </dl>
+  </section>
+  {{#if showPay}}
+  <section class="card">
+    <h2>Salary history</h2>
+    <table class="table"><thead><tr><th scope="col">Effective</th><th scope="col" class="num">Amount</th><th scope="col">Reason</th></tr></thead>
+    <tbody>{{#each history}}<tr><td>{{effectiveDate}}</td><td class="num">{{money amountCents}}</td><td>{{reason}}</td></tr>{{/each}}</tbody></table>
+  </section>
+  {{/if}}
+</div>
+{{#if showPay}}
+<section class="card">
+  <h2>Payslips</h2>
+  <table class="table"><thead><tr><th scope="col">Period</th><th scope="col">Pay date</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Net</th><th scope="col">Run</th><th></th></tr></thead>
+  <tbody>
+  {{#each payslips}}<tr><td>{{periodStart}}</td><td>{{payDate}}</td><td class="num">{{money grossCents}}</td><td class="num">{{money netCents}}</td><td>{{lower runStatus}}</td><td><a href="/admin/payslips/{{id}}">View</a></td></tr>
+  {{else}}<tr><td colspan="6" class="muted">No payslips yet.</td></tr>{{/each}}
+  </tbody></table>
+</section>
+{{/if}}

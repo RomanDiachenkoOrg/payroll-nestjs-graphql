@@ -1,0 +1,14 @@
+<header class="topbar">
+  <a class="brand" href="/admin">Acme Payroll</a>
+  <nav class="mainnav" aria-label="Main">
+    <a href="/admin" class="{{#if (eq nav 'dashboard')}}active{{/if}}">Dashboard</a>
+    <a href="/admin/employees" class="{{#if (eq nav 'employees')}}active{{/if}}">Employees</a>
+    <a href="/admin/timesheets?status=SUBMITTED" class="{{#if (eq nav 'timesheets')}}active{{/if}}">Timesheets</a>
+    {{#if (isAdmin user)}}<a href="/admin/pay-runs" class="{{#if (eq nav 'payruns')}}active{{/if}}">Pay runs</a>{{/if}}
+    <a href="/admin/reports" class="{{#if (eq nav 'reports')}}active{{/if}}">Reports</a>
+  </nav>
+  <div class="usermenu">
+    <span class="whoami">{{user.email}} <span class="badge">{{lower user.role}}</span></span>
+    <form method="post" action="/admin/logout"><button type="submit" class="btn-link" id="logout">Sign out</button></form>
+  </div>
+</header>

@@ -1,0 +1,35 @@
+<h1>Employees</h1>
+<form class="filters" method="get" action="/admin/employees">
+  <div class="field"><label for="search">Search</label><input id="search" name="search" type="search" value="{{search}}" placeholder="Name, email or title"></div>
+  <div class="field"><label for="departmentId">Department</label>
+    <select id="departmentId" name="departmentId">
+      <option value="">All departments</option>
+      {{#each departments}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+    </select></div>
+  <div class="field"><label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="all" {{#if (eq status 'all')}}selected{{/if}}>All</option>
+      <option value="active" {{#if (eq status 'active')}}selected{{/if}}>Active</option>
+      <option value="inactive" {{#if (eq status 'inactive')}}selected{{/if}}>Inactive</option>
+    </select></div>
+  <button type="submit" class="btn" id="apply-filters">Filter</button>
+</form>
+
+<p class="muted" id="result-count">{{#if result.total}}Showing {{first}}&ndash;{{last}} of {{result.total}} employees{{else}}No employees match your filters.{{/if}}</p>
+<table class="table" id="employee-table">
+  <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Title</th><th scope="col">Hire date</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+  {{#each result.items}}
+    <tr class="{{#unless active}}inactive{{/unless}}">
+      <td><a href="/admin/employees/{{id}}">{{lastName}}, {{firstName}}</a></td>
+      <td>{{email}}</td><td>{{title}}</td><td>{{hireDate}}</td>
+      <td>{{#if active}}<span class="status status-approved">Active</span>{{else}}<span class="status">Inactive</span>{{/if}}</td>
+    </tr>
+  {{/each}}
+  </tbody>
+</table>
+<nav class="pagination" aria-label="Pagination">
+  {{#if prevUrl}}<a href="{{prevUrl}}" rel="prev">&laquo; Previous</a>{{else}}<span class="disabled">&laquo; Previous</span>{{/if}}
+  <span>Page {{result.page}} of {{result.totalPages}}</span>
+  {{#if nextUrl}}<a href="{{nextUrl}}" rel="next">Next &raquo;</a>{{else}}<span class="disabled">Next &raquo;</span>{{/if}}
+</nav>

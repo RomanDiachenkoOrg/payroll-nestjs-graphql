@@ -1,0 +1,27 @@
+<h1>Dashboard</h1>
+<section class="stats">
+  <div class="stat"><span class="stat-label">Headcount</span><span class="stat-value" id="headcount">{{stats.headcount}}</span><span class="muted">{{stats.inactiveCount}} inactive</span></div>
+  <div class="stat"><span class="stat-label">Last payroll (gross)</span>
+    <span class="stat-value">{{#if stats.lastPayRun}}{{money stats.lastPayRun.grossCents}}{{else}}&ndash;{{/if}}</span>
+    <span class="muted">{{#if stats.lastPayRun}}{{stats.lastPayRun.label}}{{/if}}</span></div>
+  <div class="stat"><span class="stat-label">Pending timesheets</span><span class="stat-value" id="pending">{{stats.pendingTimesheets}}</span>
+    <a href="/admin/timesheets?status=SUBMITTED">Review &rarr;</a></div>
+  <div class="stat"><span class="stat-label">Next pay date</span><span class="stat-value">{{#if stats.nextPayDate}}{{stats.nextPayDate}}{{else}}&ndash;{{/if}}</span></div>
+</section>
+<div class="grid-2">
+  <section class="card">
+    <h2>Recent pay runs</h2>
+    <ul class="bars">
+      {{#each chart}}
+      <li><span>{{label}}</span><span class="bar" style="width: {{pct}}%"></span><span class="num">{{money grossCents}}</span></li>
+      {{else}}<li class="muted">No pay runs yet.</li>{{/each}}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Departments</h2>
+    <table class="table">
+      <thead><tr><th scope="col">Department</th><th scope="col" class="num">Active</th><th scope="col" class="num">Total</th></tr></thead>
+      <tbody>{{#each departments}}<tr><td>{{name}}</td><td class="num">{{activeEmployees}}</td><td class="num">{{totalEmployees}}</td></tr>{{/each}}</tbody>
+    </table>
+  </section>
+</div>

@@ -1,0 +1,23 @@
+<h1>Payroll cost by department</h1>
+<form class="filters" method="get" action="/admin/reports">
+  <div class="field"><label for="from">From</label><input id="from" name="from" type="month" value="{{from}}"></div>
+  <div class="field"><label for="to">To</label><input id="to" name="to" type="month" value="{{to}}"></div>
+  <button type="submit" class="btn">Show</button>
+  <a class="btn" id="export-csv" href="/exports/payroll-cost.csv?from={{from}}&amp;to={{to}}">Export CSV</a>
+</form>
+{{#if report}}
+<p class="muted">Approved and paid pay runs, {{report.label}}.</p>
+<table class="table" id="report-table">
+  <thead><tr><th scope="col">Department</th><th scope="col" class="num">Employees</th><th scope="col" class="num">Gross</th><th scope="col" class="num">Income tax</th><th scope="col" class="num">Social</th><th scope="col" class="num">Pension</th><th scope="col" class="num">Other</th><th scope="col" class="num">Net</th></tr></thead>
+  <tbody>
+  {{#each report.rows}}
+    <tr><td>{{department}}</td><td class="num">{{employees}}</td><td class="num">{{money grossCents}}</td><td class="num">{{money taxCents}}</td><td class="num">{{money socialCents}}</td><td class="num">{{money pensionCents}}</td><td class="num">{{money otherCents}}</td><td class="num">{{money netCents}}</td></tr>
+  {{else}}
+    <tr><td colspan="8" class="muted">No approved payroll in this period.</td></tr>
+  {{/each}}
+  </tbody>
+  {{#with report.total}}
+  <tfoot><tr><th scope="row">Total</th><td class="num">{{employees}}</td><td class="num">{{money grossCents}}</td><td class="num">{{money taxCents}}</td><td class="num">{{money socialCents}}</td><td class="num">{{money pensionCents}}</td><td class="num">{{money otherCents}}</td><td class="num"><strong>{{money netCents}}</strong></td></tr></tfoot>
+  {{/with}}
+</table>
+{{/if}}

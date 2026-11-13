@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{#if title}}{{title}} · {{/if}}Acme Payroll Admin</title>
+  <link rel="stylesheet" href="/public/admin.css">
+</head>
+<body>
+  {{#if user}}{{> nav}}{{/if}}
+  <main class="container{{#unless user}} narrow{{/unless}}">
+    {{> flash}}
+    {{{body}}}
+  </main>
+  <footer class="footer">Acme Payroll &middot; amounts in USD &middot; <a href="/graphql">GraphQL API</a></footer>
+</body>
+</html>

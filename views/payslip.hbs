@@ -1,0 +1,23 @@
+<div class="print-header">
+  <h1>Acme Corp &ndash; Payslip</h1>
+  <div class="no-print"><button type="button" class="btn" onclick="window.print()">Print</button> <a class="btn" href="/exports/payslips/{{slip.id}}">CSV</a></div>
+</div>
+<div class="payslip-head">
+  <div><strong>{{employee.fullName}}</strong><br>{{employee.title}}, {{department.name}}<br>{{employee.email}}</div>
+  <div class="right">Period: {{slip.periodStart}} &ndash; {{slip.periodEnd}}<br>Pay date: {{slip.payDate}}<br>Status: {{lower slip.runStatus}}</div>
+</div>
+<table class="table payslip">
+  <tbody>
+    {{#if hourly}}
+    <tr><th scope="row">Regular hours</th><td class="num">{{hours slip.regularHours}}</td></tr>
+    <tr><th scope="row">Overtime hours (1.5&times;)</th><td class="num">{{hours slip.overtimeHours}}</td></tr>
+    {{/if}}
+    <tr class="total"><th scope="row">Gross pay</th><td class="num" id="gross">{{money slip.grossCents}}</td></tr>
+    <tr><th scope="row">Income tax</th><td class="num">-{{money slip.taxCents}}</td></tr>
+    <tr><th scope="row">Social contribution</th><td class="num">-{{money slip.socialCents}}</td></tr>
+    <tr><th scope="row">Pension</th><td class="num">-{{money slip.pensionCents}}</td></tr>
+    <tr><th scope="row">Other deductions</th><td class="num">-{{money slip.otherCents}}</td></tr>
+    <tr><th scope="row">Total deductions</th><td class="num">-{{money deductions}}</td></tr>
+    <tr class="total"><th scope="row">Net pay</th><td class="num" id="net">{{money slip.netCents}}</td></tr>
+  </tbody>
+</table>
