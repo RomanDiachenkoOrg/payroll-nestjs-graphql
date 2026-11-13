@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Money is stored as integer cents, rates as basis points (1500 = 15%).
+
+model Department {
+  id         Int        @id @default(autoincrement())
+  name       String     @unique
+  costCenter String     @default("")
+  createdAt  DateTime   @default(now())
+  employees  Employee[]
+  users      User[]
+}
+
+model Employee {
+  id                  Int             @id @default(autoincrement())
+  firstName           String
+  lastName            String
+  email               String          @unique
+  departmentId        Int
+  department          Department      @relation(fields: [departmentId], references: [id])
+  title               String          @default("")
+  payType             String // SALARIED | HOURLY
+  annualSalaryCents   Int             @default(0)
+  hourlyRateCents     Int             @default(0)
+  pensionOptIn        Boolean         @default(false)
+  otherDeductionCents Int             @default(0)
+  hireDate            DateTime
+  active              Boolean         @default(true)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  salaryHistory       SalaryHistory[]
+  timesheets          Timesheet[]
+  payslips            Payslip[]
+  user                User?
+
+  @@index([departmentId])
+}
+
+model SalaryHistory {
+  id            Int      @id @default(autoincrement())
+  employeeId    Int
+  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  effectiveDate DateTime
+  payType       String
+  amountCents   Int
+  reason        String   @default("")
+  createdAt     DateTime @default(now())
+
+  @@index([employeeId])
+}
+
+model Timesheet {
+  id           Int              @id @default(autoincrement())
+  employeeId   Int
+  employee     Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  weekStart    DateTime
+  status       String           @default("DRAFT") // DRAFT | SUBMITTED | APPROVED | REJECTED
+  rejectReason String?
+  submittedAt  DateTime?
+  decidedAt    DateTime?
+  decidedById  Int?
+  decidedBy    User?            @relation("TimesheetDecider", fields: [decidedById], references: [id])
+  createdAt    DateTime         @default(now())
+  entries      TimesheetEntry[]
+
+  @@unique([employeeId, weekStart])
+  @@index([status])
+}
+
+model TimesheetEntry {
+  id          Int       @id @default(autoincrement())
+  timesheetId Int
+  timesheet   Timesheet @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
+  day         Int // 0 = Monday ... 6 = Sunday
+  hours       Float
+
+  @@unique([timesheetId, day])
+}
+
+model PayRun {
+  id           Int       @id @default(autoincrement())
+  periodStart  DateTime  @unique
+  periodEnd    DateTime
+  payDate      DateTime
+  status       String    @default("DRAFT") // DRAFT | CALCULATED | APPROVED | PAID
+  createdAt    DateTime  @default(now())
+  calculatedAt DateTime?
+  approvedAt   DateTime?
+  paidAt       DateTime?
+  payslips     Payslip[]
+}
+
+model Payslip {
+  id            Int      @id @default(autoincrement())
+  payRunId      Int
+  payRun        PayRun   @relation(fields: [payRunId], references: [id], onDelete: Cascade)
+  employeeId    Int
+  employee      Employee @relation(fields: [employeeId], references: [id])
+  payType       String
+  regularHours  Float    @default(0)
+  overtimeHours Float    @default(0)
+  grossCents    Int
+  taxCents      Int
+  socialCents   Int
+  pensionCents  Int
+  otherCents    Int
+  netCents      Int
+
+  @@unique([payRunId, employeeId])
+  @@index([employeeId])
+}
+
+model DeductionType {
+  id          Int    @id @default(autoincrement())
+  code        String @unique
+  name        String
+  kind        String // PERCENT | FIXED
+  rateBp      Int    @default(0)
+  description String @default("")
+}
+
+model TaxBracket {
+  id         Int  @id @default(autoincrement())
+  lowerCents Int
+  upperCents Int?
+  rateBp     Int
+}
+
+model User {
+  id                Int         @id @default(autoincrement())
+  email             String      @unique
+  passwordHash      String
+  role              String // ADMIN | MANAGER | EMPLOYEE
+  employeeId        Int?        @unique
+  employee          Employee?   @relation(fields: [employeeId], references: [id])
+  departmentId      Int?
+  department        Department? @relation(fields: [departmentId], references: [id])
+  active            Boolean     @default(true)
+  lastLoginAt       DateTime?
+  createdAt         DateTime    @default(now())
+  decidedTimesheets Timesheet[] @relation("TimesheetDecider")
+  auditLogs         AuditLog[]
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  actor     String
+  action    String
+  entity    String
+  entityId  Int?
+  details   String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}

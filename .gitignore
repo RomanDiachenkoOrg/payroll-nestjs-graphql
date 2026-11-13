@@ -1,0 +1,19 @@
+# dependencies / build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# SQLite databases
+prisma/*.db
+prisma/*.db-journal
+
+# local overrides
+.env.local
+*.log
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
